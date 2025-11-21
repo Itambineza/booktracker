@@ -9,14 +9,15 @@ import androidx.compose.material3.Text
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.rine044.rine16book.ui.theme.Rine16BookTheme
+
+import com.rine044.rine16book.ui.screens.WelcomeScreen
 import com.rine044.rine16book.ui.screens.AuthScreen
+import com.rine044.rine16book.ui.screens.HomeScreen
 import com.rine044.rine16book.ui.screens.AvailableBooksScreen
 import com.rine044.rine16book.ui.screens.BookDetailsScreen
-import com.rine044.rine16book.ui.screens.HomeScreen
 import com.rine044.rine16book.ui.screens.MyLibraryScreen
-import com.rine044.rine16book.ui.screens.WelcomeScreen
 
+import com.rine044.rine16book.ui.theme.Rine16BookTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,9 +25,9 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             Rine16BookTheme {
-                Surface(
-                    color = MaterialTheme.colorScheme.background
-                ) {
+
+                Surface(color = MaterialTheme.colorScheme.background) {
+
                     val navController = rememberNavController()
 
                     NavHost(
@@ -34,31 +35,35 @@ class MainActivity : ComponentActivity() {
                         startDestination = "welcome"
                     ) {
 
-                        // 1. Welcome
+                        // ⭐ Welcome Screen
                         composable("welcome") {
                             WelcomeScreen(
                                 onGetStarted = { navController.navigate("auth") },
-                                onContinueAsGuest = { navController.navigate("home") }
+                                onSignIn = { navController.navigate("auth") }
                             )
                         }
 
-                        // 2. Login / Auth
+                        // ⭐ Auth (Login) Screen
                         composable("auth") {
                             AuthScreen(
-                                onLoginSuccess = { navController.navigate("home") }
+                                onBack = { navController.popBackStack() },
+                                onLoginSuccess = { navController.navigate("home") },
+                                onSignUp = { navController.navigate("home") },
+                                onGoogleSignIn = { /* TODO later */ }
                             )
                         }
 
-                        // 3. Home
+                        // ⭐ Home Screen
                         composable("home") {
                             HomeScreen(
-                                onAvailableBooks = { navController.navigate("availableBooks") },
-                                onMyLibrary = { navController.navigate("myLibrary") },
-                                onMyReviews = { navController.navigate("myReviews") }
+                                onBookSelected = { bookId ->
+                                    navController.navigate("bookDetails/$bookId")
+                                }
                             )
                         }
 
-                        // 4. Available books
+
+                        // ⭐ Available Books Screen
                         composable("availableBooks") {
                             AvailableBooksScreen(
                                 onBookClick = { bookId ->
@@ -67,20 +72,24 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // 5. Book details + review
-                        composable("bookDetails/{bookId}") { backStackEntry ->
-                            val bookId = backStackEntry.arguments?.getString("bookId") ?: ""
-                            BookDetailsScreen(bookId = bookId)
+                        // ⭐ Book Details Screen
+                        composable("bookDetails/{bookId}") { backStack ->
+                            val bookId = backStack.arguments?.getString("bookId") ?: ""
+                            BookDetailsScreen(
+                                bookId = bookId,
+                                onBack = { navController.popBackStack() }
+                            )
                         }
 
-                        // 6. My library
+
+                        // ⭐ My Library Screen
                         composable("myLibrary") {
                             MyLibraryScreen()
                         }
 
-                        // 7. My reviews (placeholder for now)
+                        // ⭐ Placeholder for My Reviews
                         composable("myReviews") {
-                            Text(text = "My Reviews screen (coming soon)")
+                            Text("My Reviews Screen (coming soon)")
                         }
                     }
                 }
