@@ -1,9 +1,9 @@
 package com.rine044.rine16book.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
@@ -14,17 +14,20 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rine044.rine16book.ui.theme.Rine16BookTheme
 
-// Data models
+// ---------- Data models ----------
 data class Book(
     val title: String,
     val author: String,
@@ -34,22 +37,14 @@ data class Book(
 
 data class NavItem(val label: String, val icon: ImageVector, val route: String)
 
+// ---------- Main Home screen ----------
 @Composable
 fun HomeScreen(
+    viewModel: HomeViewModel,
     onBookSelected: (String) -> Unit = {}
 ) {
-
-    val currentlyReading = listOf(
-        Book("Atomic Habits", "James Clear", 156, 320),
-        Book("The Psychology of Money", "Morgan Housel", 89, 252)
-    )
-
-    val recentlyFinished = listOf(
-        Book("milk and honey", "Rupi Kaur", 208, 208),
-        Book("The Midnight Library", "Matt Haig", 0, 0),
-        Book("Educated", "Tara Westover", 0, 0),
-        Book("1984", "George Orwell", 0, 0)
-    )
+    val currentlyReading by viewModel.currentlyReading.collectAsState()
+    val recentlyFinished by viewModel.recentlyFinished.collectAsState()
 
     val navItems = listOf(
         NavItem("Home", Icons.Default.Home, "home"),
@@ -72,31 +67,34 @@ fun HomeScreen(
             item { Spacer(Modifier.height(24.dp)) }
             item { ReadingStatistics() }
             item { Spacer(Modifier.height(24.dp)) }
+
             item {
                 CurrentlyReadingSection(
                     books = currentlyReading,
                     onBookSelected = { book -> onBookSelected(book.title) }
                 )
             }
+
             item { Spacer(Modifier.height(24.dp)) }
             item { RecommendedForYouSection() }
             item { Spacer(Modifier.height(24.dp)) }
+
             item {
                 RecentlyFinishedSection(
                     books = recentlyFinished,
                     onBookSelected = { book -> onBookSelected(book.title) }
                 )
             }
-
         }
     }
 }
 
+// ---------- Sections ----------
 @Composable
 fun GreetingSection() {
     Text(
         text = "Welcome Back!",
-        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
     )
 }
 
@@ -126,9 +124,7 @@ fun RowScope.StatItem(value: String, label: String) {
     ) {
         Text(
             value,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            ),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.primary
         )
         Text(label, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
@@ -153,20 +149,20 @@ fun CurrentlyReadingSection(
     }
 }
 
-
 @Composable
 fun BookCard(
     book: Book,
     onClick: () -> Unit
 ) {
     val progress =
-        if (book.totalPages > 0) (book.pagesRead.toFloat() / book.totalPages.toFloat()).coerceIn(0f, 1f)
+        if (book.totalPages > 0)
+            (book.pagesRead.toFloat() / book.totalPages.toFloat()).coerceIn(0f, 1f)
         else 0f
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)   // 👈 now the whole card is tappable
+            .clickable(onClick = onClick)
     ) {
         Row(modifier = Modifier.padding(16.dp)) {
 
@@ -182,7 +178,11 @@ fun BookCard(
             Spacer(Modifier.width(16.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(book.title, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text(
+                    book.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
                 Text(book.author, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                 Spacer(Modifier.height(8.dp))
 
@@ -243,9 +243,17 @@ fun RecommendedForYouSection() {
             ) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = "Trending", tint = Color.White)
+                        Icon(
+                            Icons.AutoMirrored.Filled.TrendingUp,
+                            contentDescription = "Trending",
+                            tint = Color.White
+                        )
                         Spacer(Modifier.width(8.dp))
-                        Text("Trending in Fiction", color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        Text(
+                            "Trending in Fiction",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -290,7 +298,7 @@ fun RecentlyFinishedSection(
                     modifier = Modifier
                         .weight(1f)
                         .padding(horizontal = 4.dp)
-                        .clickable { onBookSelected(book) }   // 👈 now tappable
+                        .clickable { onBookSelected(book) }
                 ) {
                     Box(
                         modifier = Modifier
@@ -328,10 +336,13 @@ fun AppBottomNavigation(items: List<NavItem>) {
     }
 }
 
+// ---------- Preview (for design only) ----------
 @Preview(showBackground = true)
 @Composable
-fun PreviewHomeScreen() {
+fun PreviewHomeScreen_NoVM() {
     Rine16BookTheme {
-        HomeScreen()
+        // Just show a bit of the UI without ViewModel
+        GreetingSection()
     }
 }
+

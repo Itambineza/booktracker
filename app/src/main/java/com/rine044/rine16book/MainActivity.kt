@@ -1,5 +1,10 @@
 package com.rine044.rine16book
 
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.rine044.rine16book.ui.screens.HomeViewModel
+import com.rine044.rine16book.ui.screens.HomeViewModelFactory
+import com.rine044.rine16book.ui.screens.HomeScreen
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,7 +17,6 @@ import androidx.navigation.compose.rememberNavController
 
 import com.rine044.rine16book.ui.screens.WelcomeScreen
 import com.rine044.rine16book.ui.screens.AuthScreen
-import com.rine044.rine16book.ui.screens.HomeScreen
 import com.rine044.rine16book.ui.screens.AvailableBooksScreen
 import com.rine044.rine16book.ui.screens.BookDetailsScreen
 import com.rine044.rine16book.ui.screens.MyLibraryScreen
@@ -55,12 +59,19 @@ class MainActivity : ComponentActivity() {
 
                         // ⭐ Home Screen
                         composable("home") {
+                            val homeViewModel: HomeViewModel = viewModel(
+                                factory = HomeViewModelFactory(applicationContext)
+                            )
+
                             HomeScreen(
+                                viewModel = homeViewModel,
                                 onBookSelected = { bookId ->
                                     navController.navigate("bookDetails/$bookId")
                                 }
                             )
                         }
+
+
 
 
                         // ⭐ Available Books Screen
