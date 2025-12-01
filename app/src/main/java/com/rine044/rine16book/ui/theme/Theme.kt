@@ -32,7 +32,7 @@ private val LightColorScheme = lightColorScheme(
 fun Rine16BookTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false, // <-- Set to false to use your custom palette
+//    dynamicColor: Boolean = false, // <-- Set to false to use your custom palette
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

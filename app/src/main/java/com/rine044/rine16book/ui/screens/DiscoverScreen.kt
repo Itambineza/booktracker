@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AvailableBooksScreen(onBookClick: (String) -> Unit) {
+fun DiscoverScreen(onBookClick: (String) -> Unit) {
 
     val books = listOf("Book A", "Book B", "Book C")
 

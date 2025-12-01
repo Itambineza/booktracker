@@ -1,46 +1,24 @@
 package com.rine044.rine16book.ui.screens
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.rine044.rine16book.Data.BookEntity
-import com.rine044.rine16book.Data.BookRepository
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.rine044.rine16book.data.Book
+import com.rine044.rine16book.data.BookDatabase
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.stateIn
 
-class HomeViewModel(
-    private val repository: BookRepository
-) : ViewModel() {
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _currentlyReading = MutableStateFlow<List<Book>>(emptyList())
-    val currentlyReading: StateFlow<List<Book>> = _currentlyReading
+    // Get DAO from your Room database
+    private val bookDao = BookDatabase.getInstance(application).bookDao()
 
-    private val _recentlyFinished = MutableStateFlow<List<Book>>(emptyList())
-    val recentlyFinished: StateFlow<List<Book>> = _recentlyFinished
-
-    init {
-        viewModelScope.launch {
-            // Pre-populate DB the first time
-            repository.insertSampleBooksIfEmpty()
-
-            // Listen to all books and split into two lists for the UI
-            repository.getAllBooks().collect { entities ->
-                val uiBooks = entities.map { it.toUiBook() }
-
-                // For now: first 2 as "currently reading", rest as "recently finished"
-                _currentlyReading.value = uiBooks.take(2)
-                _recentlyFinished.value = uiBooks.drop(2)
-            }
-        }
-    }
-}
-
-// Mapper from Room entity -> UI model
-private fun BookEntity.toUiBook(): Book {
-    return Book(
-        title = this.title,
-        author = this.author,
-        pagesRead = this.pagesRead,
-        totalPages = this.totalPages
-    )
+    // Expose all books as a StateFlow backed by Room
+    val allBooks: StateFlow<List<Book>> = bookDao.getAllBooks()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
 }
